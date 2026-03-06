@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planning DocuSign</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f5f0;
+      --surface: #ffffff;
+      --border: #d8d8d0;
+      --border-focus: #2563eb;
+      --text: #1a1a1a;
+      --text-muted: #6b7280;
+      --accent: #2563eb;
+      --success: #16a34a;
+      --error: #dc2626;
+      --radius: 16px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 24px rgba(0,0,0,.05);
+    }
+
+    h1 {
+      font-size: 1.375rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    /* Drop zone */
+    #drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      position: relative;
+    }
+
+    #drop-zone.drag-over {
+      border-color: var(--border-focus);
+      background: #eff6ff;
+    }
+
+    #drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 16px;
+      color: var(--text-muted);
+    }
+
+    .drop-label {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .drop-hint {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .drop-hint span {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Status messages */
+    #status {
+      margin-top: 20px;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.875rem;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    #status.show { display: flex; }
+
+    #status.processing {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    #status.success {
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    #status.error {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .status-icon {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+    }
+
+    .status-text { line-height: 1.5; }
+    .status-text strong { display: block; font-weight: 600; margin-bottom: 2px; }
+
+    /* Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #bfdbfe;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    footer {
+      margin-top: 24px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Planning &rarr; DocuSign</h1>
+  <p class="subtitle">Deposez votre fichier Excel pour obtenir le CSV pret a l'import.</p>
+
+  <div id="drop-zone">
+    <input type="file" id="file-input" accept=".xlsx,.xls" />
+    <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 16V4m0 0L8 8m4-4 4 4"/>
+      <path d="M20 16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2"/>
+    </svg>
+    <p class="drop-label">Glissez votre fichier ici</p>
+    <p class="drop-hint">ou <span>parcourir</span> &mdash; .xlsx, .xls</p>
+  </div>
+
+  <div id="status"></div>
+</div>
+
+<footer>Traitement local &mdash; aucune donnee envoyee sur internet</footer>
+
+<script>
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+  const status   = document.getElementById('status');
+
+  // Drag events
+  ['dragenter','dragover'].forEach(e => dropZone.addEventListener(e, ev => {
+    ev.preventDefault(); dropZone.classList.add('drag-over');
+  }));
+  ['dragleave','drop'].forEach(e => dropZone.addEventListener(e, ev => {
+    ev.preventDefault(); dropZone.classList.remove('drag-over');
+  }));
+  dropZone.addEventListener('drop', ev => handleFile(ev.dataTransfer.files[0]));
+  fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+  function showStatus(type, title, detail) {
+    status.className = 'show ' + type;
+    let iconHtml = '';
+    if (type === 'processing') {
+      iconHtml = '<div class="spinner"></div>';
+    } else if (type === 'success') {
+      iconHtml = `<svg class="status-icon" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd"/>
+      </svg>`;
+    } else {
+      iconHtml = `<svg class="status-icon" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8-5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 5Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd"/>
+      </svg>`;
+    }
+    status.innerHTML = iconHtml + `<div class="status-text"><strong>${title}</strong>${detail ? detail : ''}</div>`;
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    if (!file.name.match(/\.(xlsx|xls)$/i)) {
+      showStatus('error', 'Format non supporte', 'Veuillez deposer un fichier .xlsx ou .xls');
+      return;
+    }
+    showStatus('processing', 'Traitement en cours\u2026', file.name);
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const csv = processExcel(e.target.result);
+        const baseName = file.name.replace(/\.[^.]+$/, '');
+        downloadCSV(csv, baseName + '_docusign.csv');
+        showStatus('success', 'Fichier genere avec succes', 'Le telechargement a commence automatiquement.');
+        fileInput.value = '';
+      } catch (err) {
+        showStatus('error', 'Erreur de traitement', err.message);
+      }
+    };
+    reader.onerror = () => showStatus('error', 'Erreur de lecture', 'Impossible de lire le fichier.');
+    reader.readAsArrayBuffer(file);
+  }
+
+  // ── Core processing (port of planning.py) ────────────────────────────────
+
+  function cellStr(val) {
+    if (val === undefined || val === null) return '';
+    return String(val).trim();
+  }
+
+  function detectTableStart(rows) {
+    const starts = [];
+    rows.forEach((row, idx) => {
+      if (cellStr(row[0]).startsWith('SEMAINE')) starts.push(idx);
+    });
+    return starts;
+  }
+
+  function parseTable(rows, startIdx, endIdx) {
+    const section = rows.slice(startIdx, endIdx);
+    const titre    = cellStr(section[0][0]);
+    const entetes  = section[0].slice(1, 8).map(cellStr);
+    const horaires = section[1] ? section[1].slice(1, 8).map(cellStr) : Array(7).fill('');
+    const salaries = {};
+
+    for (let i = 2; i < section.length; i++) {
+      const nom = cellStr(section[i][0]);
+      if (!nom) continue;
+      const planning = section[i].slice(1, 8).map(cellStr);
+      const email    = cellStr(section[i][8]);
+      if (email) salaries[nom] = { planning, email };
+    }
+    return { titre, entetes, horaires, salaries };
+  }
+
+  function construireLigne(nom, bloc1, bloc2) {
+    const src   = bloc1.salaries[nom] || bloc2.salaries[nom] || {};
+    const ligne = {
+      'Salarie::Name'         : nom,
+      'Salarie::Email'        : src.email || '',
+      'Salarie::Nom'          : nom,
+      'Salarie::titre tableau 1': bloc1.titre,
+      'Salarie::titre tableau 2': bloc2.titre,
+    };
+
+    const p1 = (bloc1.salaries[nom] || {}).planning || Array(7).fill('');
+    const p2 = (bloc2.salaries[nom] || {}).planning || Array(7).fill('');
+
+    for (let i = 0; i < 7; i++) ligne[`Salarie::en tete 1 ${i+1}`]  = bloc1.entetes[i]  || '';
+    for (let i = 0; i < 7; i++) ligne[`Salarie::horaire 1 ${i+1}`]  = bloc1.horaires[i] || '';
+    for (let i = 0; i < 7; i++) ligne[`Salarie::planning 1 ${i+1}`] = p1[i] || '';
+    for (let i = 0; i < 7; i++) ligne[`Salarie::en tete 2 ${i+1}`]  = bloc2.entetes[i]  || '';
+    for (let i = 0; i < 7; i++) ligne[`Salarie::horaire 2 ${i+1}`]  = bloc2.horaires[i] || '';
+    for (let i = 0; i < 7; i++) ligne[`Salarie::planning 2 ${i+1}`] = p2[i] || '';
+
+    return ligne;
+  }
+
+  function processExcel(arrayBuffer) {
+    const wb   = XLSX.read(arrayBuffer, { type: 'array', raw: true });
+    const ws   = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+    const starts = detectTableStart(rows);
+    if (starts.length < 2) {
+      throw new Error('Le fichier doit contenir au moins deux blocs SEMAINE.');
+    }
+
+    const bloc1  = parseTable(rows, starts[0], starts[1]);
+    const bloc2  = parseTable(rows, starts[1], rows.length);
+    const noms   = [...new Set([...Object.keys(bloc1.salaries), ...Object.keys(bloc2.salaries)])].sort();
+    const lignes = noms.map(nom => construireLigne(nom, bloc1, bloc2));
+
+    return toCSV(lignes);
+  }
+
+  // ── CSV generation ────────────────────────────────────────────────────────
+
+  function escapeCSV(val) {
+    const s = String(val === undefined || val === null ? '' : val);
+    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function toCSV(rows) {
+    if (!rows.length) return '';
+    const headers = Object.keys(rows[0]);
+    const lines   = [headers.map(escapeCSV).join(',')];
+    for (const row of rows) lines.push(headers.map(h => escapeCSV(row[h])).join(','));
+    return '\uFEFF' + lines.join('\r\n'); // UTF-8 BOM for Excel compatibility
+  }
+
+  function downloadCSV(content, filename) {
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
