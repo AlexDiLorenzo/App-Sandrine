@@ -3,26 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planning DocuSign</title>
+  <title>Planning DocuSign — Montpellier Dépannage</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #f5f5f0;
-      --surface: #ffffff;
-      --border: #d8d8d0;
-      --border-focus: #2563eb;
-      --text: #1a1a1a;
-      --text-muted: #6b7280;
-      --accent: #2563eb;
-      --success: #16a34a;
-      --error: #dc2626;
-      --radius: 16px;
+      --green-dark:  #1e4d1a;
+      --green:       #2a6b24;
+      --green-light: #e8f5e3;
+      --yellow:      #e8b800;
+      --yellow-soft: #fdf6d8;
+      --text:        #1a1a1a;
+      --text-muted:  #5c6b5a;
+      --border:      #c8d9c5;
+      --surface:     #ffffff;
+      --bg:          #f2f5f1;
+      --radius:      14px;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -30,45 +34,91 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 32px 20px;
     }
 
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 48px 40px;
-      width: 100%;
-      max-width: 520px;
-      box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 24px rgba(0,0,0,.05);
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
     }
 
-    h1 {
-      font-size: 1.375rem;
+    .logo-wrap {
+      display: inline-block;
+      background: var(--green-dark);
+      border-radius: 50%;
+      padding: 6px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 20px rgba(30, 77, 26, 0.30);
+    }
+
+    .logo-wrap img {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .company {
+      font-size: 0.75rem;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--green);
       margin-bottom: 6px;
     }
 
-    .subtitle {
-      font-size: 0.875rem;
-      color: var(--text-muted);
-      margin-bottom: 32px;
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--green-dark);
+      line-height: 1.1;
+      margin-bottom: 8px;
     }
 
-    /* Drop zone */
+    h1 span {
+      color: var(--yellow);
+      -webkit-text-stroke: 0.5px #b08800;
+    }
+
+    .tagline {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 36px 32px 32px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow:
+        0 1px 2px rgba(0,0,0,.04),
+        0 6px 32px rgba(30,77,26,.08);
+      border: 1px solid rgba(30,77,26,.08);
+    }
+
+    /* ── Drop zone ── */
     #drop-zone {
       border: 2px dashed var(--border);
       border-radius: 12px;
-      padding: 48px 24px;
+      padding: 44px 24px;
       text-align: center;
       cursor: pointer;
-      transition: border-color .15s, background .15s;
+      transition: border-color .2s, background .2s, transform .1s;
       position: relative;
+      background: var(--bg);
     }
 
+    #drop-zone:hover,
     #drop-zone.drag-over {
-      border-color: var(--border-focus);
-      background: #eff6ff;
+      border-color: var(--green);
+      background: var(--green-light);
+      transform: scale(1.005);
     }
 
     #drop-zone input[type="file"] {
@@ -80,18 +130,29 @@
       height: 100%;
     }
 
-    .drop-icon {
-      width: 48px;
-      height: 48px;
-      margin: 0 auto 16px;
-      color: var(--text-muted);
+    .drop-icon-wrap {
+      width: 52px;
+      height: 52px;
+      background: var(--green-dark);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 2px 8px rgba(30,77,26,.25);
+    }
+
+    .drop-icon-wrap svg {
+      width: 26px;
+      height: 26px;
+      color: #ffffff;
     }
 
     .drop-label {
       font-size: 0.9375rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .drop-hint {
@@ -99,16 +160,28 @@
       color: var(--text-muted);
     }
 
-    .drop-hint span {
-      color: var(--accent);
-      font-weight: 500;
+    .drop-hint strong {
+      color: var(--green);
+      font-weight: 600;
     }
 
-    /* Status messages */
+    .badge {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--yellow-soft);
+      color: #7a6000;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid #e8d070;
+    }
+
+    /* ── Status ── */
     #status {
-      margin-top: 20px;
+      margin-top: 16px;
       border-radius: 10px;
-      padding: 14px 16px;
+      padding: 13px 15px;
       font-size: 0.875rem;
       display: none;
       align-items: flex-start;
@@ -117,79 +190,101 @@
 
     #status.show { display: flex; }
 
-    #status.processing {
-      background: #eff6ff;
-      color: #1d4ed8;
-    }
+    #status.processing { background: #e8f5e3; color: #1a4d16; }
+    #status.success    { background: #e8f5e3; color: #1a4d16; }
+    #status.error      { background: #fef2f2; color: #b91c1c; }
 
-    #status.success {
-      background: #f0fdf4;
-      color: #15803d;
-    }
-
-    #status.error {
-      background: #fef2f2;
-      color: #b91c1c;
-    }
-
-    .status-icon {
-      flex-shrink: 0;
-      width: 18px;
-      height: 18px;
-      margin-top: 1px;
-    }
-
+    .status-icon { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; }
     .status-text { line-height: 1.5; }
-    .status-text strong { display: block; font-weight: 600; margin-bottom: 2px; }
+    .status-text strong { display: block; font-weight: 600; margin-bottom: 1px; }
 
-    /* Spinner */
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner {
-      width: 18px;
-      height: 18px;
-      border: 2px solid #bfdbfe;
-      border-top-color: #2563eb;
+      width: 18px; height: 18px;
+      border: 2.5px solid #a8d4a0;
+      border-top-color: var(--green);
       border-radius: 50%;
       animation: spin .7s linear infinite;
       flex-shrink: 0;
       margin-top: 1px;
     }
 
+    /* ── Divider ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Footer ── */
     footer {
-      margin-top: 24px;
+      margin-top: 20px;
       font-size: 0.75rem;
       color: var(--text-muted);
       text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: center;
     }
+    footer svg { width: 13px; height: 13px; opacity: .6; }
   </style>
 </head>
 <body>
 
-<div class="card">
-  <h1>Planning &rarr; DocuSign</h1>
-  <p class="subtitle">Deposez votre fichier Excel pour obtenir le CSV pret a l'import.</p>
-
-  <div id="drop-zone">
-    <input type="file" id="file-input" accept=".xlsx,.xls" />
-    <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 16V4m0 0L8 8m4-4 4 4"/>
-      <path d="M20 16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2"/>
-    </svg>
-    <p class="drop-label">Glissez votre fichier ici</p>
-    <p class="drop-hint">ou <span>parcourir</span> &mdash; .xlsx, .xls</p>
+  <div class="header">
+    <div class="logo-wrap">
+      <img src="logo.jpg" alt="Montpellier Dépannage" />
+    </div>
+    <p class="company">Montpellier Dépannage</p>
+    <h1>Planning <span>DocuSign</span></h1>
+    <p class="tagline">Générez votre fichier CSV en quelques secondes</p>
   </div>
 
-  <div id="status"></div>
-</div>
+  <div class="card">
+    <div id="drop-zone">
+      <input type="file" id="file-input" accept=".xlsx,.xls" />
+      <div class="drop-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/>
+          <path d="M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/>
+        </svg>
+      </div>
+      <p class="drop-label">Déposez votre fichier Excel ici</p>
+      <p class="drop-hint">ou <strong>parcourir</strong> sur votre ordinateur</p>
+      <span class="badge">.xlsx &nbsp;·&nbsp; .xls</span>
+    </div>
 
-<footer>Traitement local &mdash; aucune donnee envoyee sur internet</footer>
+    <div id="status"></div>
+
+    <div class="divider">traitement local et sécurisé</div>
+    <p style="font-size:0.8rem; color:var(--text-muted); text-align:center; line-height:1.6;">
+      Vos données ne quittent jamais votre ordinateur.<br/>
+      Le fichier CSV est téléchargé directement dans votre navigateur.
+    </p>
+  </div>
+
+  <footer>
+    <svg viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clip-rule="evenodd"/>
+    </svg>
+    Traitement 100 % local — aucune donnée envoyée sur internet
+  </footer>
 
 <script>
   const dropZone = document.getElementById('drop-zone');
   const fileInput = document.getElementById('file-input');
   const status   = document.getElementById('status');
 
-  // Drag events
   ['dragenter','dragover'].forEach(e => dropZone.addEventListener(e, ev => {
     ev.preventDefault(); dropZone.classList.add('drag-over');
   }));
@@ -201,36 +296,35 @@
 
   function showStatus(type, title, detail) {
     status.className = 'show ' + type;
-    let iconHtml = '';
+    let icon = '';
     if (type === 'processing') {
-      iconHtml = '<div class="spinner"></div>';
+      icon = '<div class="spinner"></div>';
     } else if (type === 'success') {
-      iconHtml = `<svg class="status-icon" viewBox="0 0 20 20" fill="currentColor">
+      icon = `<svg class="status-icon" viewBox="0 0 20 20" fill="currentColor">
         <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd"/>
       </svg>`;
     } else {
-      iconHtml = `<svg class="status-icon" viewBox="0 0 20 20" fill="currentColor">
+      icon = `<svg class="status-icon" viewBox="0 0 20 20" fill="currentColor">
         <path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8-5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 5Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd"/>
       </svg>`;
     }
-    status.innerHTML = iconHtml + `<div class="status-text"><strong>${title}</strong>${detail ? detail : ''}</div>`;
+    status.innerHTML = icon + `<div class="status-text"><strong>${title}</strong>${detail || ''}</div>`;
   }
 
   function handleFile(file) {
     if (!file) return;
     if (!file.name.match(/\.(xlsx|xls)$/i)) {
-      showStatus('error', 'Format non supporte', 'Veuillez deposer un fichier .xlsx ou .xls');
+      showStatus('error', 'Format non supporté', 'Veuillez déposer un fichier .xlsx ou .xls');
       return;
     }
-    showStatus('processing', 'Traitement en cours\u2026', file.name);
-
+    showStatus('processing', 'Traitement en cours…', file.name);
     const reader = new FileReader();
     reader.onload = e => {
       try {
         const csv = processExcel(e.target.result);
-        const baseName = file.name.replace(/\.[^.]+$/, '');
-        downloadCSV(csv, baseName + '_docusign.csv');
-        showStatus('success', 'Fichier genere avec succes', 'Le telechargement a commence automatiquement.');
+        const base = file.name.replace(/\.[^.]+$/, '');
+        downloadCSV(csv, base + '_docusign.csv');
+        showStatus('success', 'Fichier généré avec succès', 'Le téléchargement a démarré automatiquement.');
         fileInput.value = '';
       } catch (err) {
         showStatus('error', 'Erreur de traitement', err.message);
@@ -256,12 +350,11 @@
   }
 
   function parseTable(rows, startIdx, endIdx) {
-    const section = rows.slice(startIdx, endIdx);
+    const section  = rows.slice(startIdx, endIdx);
     const titre    = cellStr(section[0][0]);
     const entetes  = section[0].slice(1, 8).map(cellStr);
     const horaires = section[1] ? section[1].slice(1, 8).map(cellStr) : Array(7).fill('');
     const salaries = {};
-
     for (let i = 2; i < section.length; i++) {
       const nom = cellStr(section[i][0]);
       if (!nom) continue;
@@ -274,53 +367,42 @@
 
   function construireLigne(nom, bloc1, bloc2) {
     const src   = bloc1.salaries[nom] || bloc2.salaries[nom] || {};
+    const p1    = (bloc1.salaries[nom] || {}).planning || Array(7).fill('');
+    const p2    = (bloc2.salaries[nom] || {}).planning || Array(7).fill('');
     const ligne = {
-      'Salarie::Name'         : nom,
-      'Salarie::Email'        : src.email || '',
-      'Salarie::Nom'          : nom,
-      'Salarie::titre tableau 1': bloc1.titre,
-      'Salarie::titre tableau 2': bloc2.titre,
+      'Salarie::Name'            : nom,
+      'Salarie::Email'           : src.email || '',
+      'Salarie::Nom'             : nom,
+      'Salarie::titre tableau 1' : bloc1.titre,
+      'Salarie::titre tableau 2' : bloc2.titre,
     };
-
-    const p1 = (bloc1.salaries[nom] || {}).planning || Array(7).fill('');
-    const p2 = (bloc2.salaries[nom] || {}).planning || Array(7).fill('');
-
     for (let i = 0; i < 7; i++) ligne[`Salarie::en tete 1 ${i+1}`]  = bloc1.entetes[i]  || '';
     for (let i = 0; i < 7; i++) ligne[`Salarie::horaire 1 ${i+1}`]  = bloc1.horaires[i] || '';
     for (let i = 0; i < 7; i++) ligne[`Salarie::planning 1 ${i+1}`] = p1[i] || '';
     for (let i = 0; i < 7; i++) ligne[`Salarie::en tete 2 ${i+1}`]  = bloc2.entetes[i]  || '';
     for (let i = 0; i < 7; i++) ligne[`Salarie::horaire 2 ${i+1}`]  = bloc2.horaires[i] || '';
     for (let i = 0; i < 7; i++) ligne[`Salarie::planning 2 ${i+1}`] = p2[i] || '';
-
     return ligne;
   }
 
   function processExcel(arrayBuffer) {
-    const wb   = XLSX.read(arrayBuffer, { type: 'array', raw: true });
-    const ws   = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-
+    const wb    = XLSX.read(arrayBuffer, { type: 'array', raw: true });
+    const ws    = wb.Sheets[wb.SheetNames[0]];
+    const rows  = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
     const starts = detectTableStart(rows);
-    if (starts.length < 2) {
-      throw new Error('Le fichier doit contenir au moins deux blocs SEMAINE.');
-    }
-
+    if (starts.length < 2) throw new Error('Le fichier doit contenir au moins deux blocs SEMAINE.');
     const bloc1  = parseTable(rows, starts[0], starts[1]);
     const bloc2  = parseTable(rows, starts[1], rows.length);
     const noms   = [...new Set([...Object.keys(bloc1.salaries), ...Object.keys(bloc2.salaries)])].sort();
-    const lignes = noms.map(nom => construireLigne(nom, bloc1, bloc2));
-
-    return toCSV(lignes);
+    return toCSV(noms.map(nom => construireLigne(nom, bloc1, bloc2)));
   }
 
-  // ── CSV generation ────────────────────────────────────────────────────────
+  // ── CSV ───────────────────────────────────────────────────────────────────
 
   function escapeCSV(val) {
-    const s = String(val === undefined || val === null ? '' : val);
-    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-      return '"' + s.replace(/"/g, '""') + '"';
-    }
-    return s;
+    const s = String(val == null ? '' : val);
+    return (s.includes(',') || s.includes('"') || s.includes('\n'))
+      ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
   function toCSV(rows) {
@@ -328,15 +410,13 @@
     const headers = Object.keys(rows[0]);
     const lines   = [headers.map(escapeCSV).join(',')];
     for (const row of rows) lines.push(headers.map(h => escapeCSV(row[h])).join(','));
-    return '\uFEFF' + lines.join('\r\n'); // UTF-8 BOM for Excel compatibility
+    return '\uFEFF' + lines.join('\r\n');
   }
 
   function downloadCSV(content, filename) {
     const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
     const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href     = url;
-    a.download = filename;
+    const a    = Object.assign(document.createElement('a'), { href: url, download: filename });
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
